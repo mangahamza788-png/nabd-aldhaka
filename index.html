@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نبض الذكاء | Hamza manga</title>
+  <meta name="description" content="لعبة اختبار وأسئلة ذكاء عربية سريعة بتصميم ليلي نيون، ثلاث مراحل متنوعة، مؤقت دائري، تلميحات ذكية، وحذف إجابتين — تطوير Hamza manga." />
+  <meta name="author" content="Hamza manga" />
+  <style>
+    :root {
+      --bg-void: #050912;
+      --bg-deep: #091121;
+      --surface: rgba(12, 20, 38, 0.86);
+      --surface-elevated: rgba(17, 29, 53, 0.92);
+      --surface-hover: rgba(22, 39, 70, 0.96);
+      --border-subtle: rgba(125, 175, 225, 0.16);
+      --border-neon: rgba(0, 240, 255, 0.38);
+
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.14);
+      --mint: #00ffa3;
+      --mint-dim: rgba(0, 255, 163, 0.15);
+      --amber: #ffc400;
+      --amber-dim: rgba(255, 196, 0, 0.15);
+      --coral: #ff3b6b;
+      --coral-dim: rgba(255, 59, 107, 0.16);
+
+      --text-main: #f0f6ff;
+      --text-muted: #8ea4c4;
+      --text-soft: #63799b;
+
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --font-ar: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 28px;
+      background-image:
+        radial-gradient(640px 420px at 85% 8%, rgba(0, 240, 255, 0.11), transparent 65%),
+        radial-gradient(520px 380px at 12% 92%, rgba(0, 255, 163, 0.08), transparent 68%),
+        linear-gradient(180deg, #060b16 0%, #04070e 100%);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Top utility row */
+    .top-utility {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(12, 20, 38, 0.78);
+      color: var(--text-muted);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-neon);
+      color: var(--cyan);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-soft);
+    }
+
+    .high-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: rgba(12, 20, 38, 0.78);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .high-score-pill strong {
+      color: var(--amber);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Panel */
+    .panel {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 5%, var(--cyan) 50%, transparent 95%);
+      opacity: 0.75;
+    }
+
+    .screen {
+      display: none;
+      animation: screenIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Start Screen */
+    .hero {
+      text-align: center;
+      padding: 10px 4px 6px;
+    }
+
+    .emblem-wrap {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 30% 25%, rgba(0, 240, 255, 0.2), rgba(11, 20, 38, 0.9));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow:
+        0 0 32px rgba(0, 240, 255, 0.16),
+        inset 0 0 22px rgba(0, 240, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatPulse 3.8s ease-in-out infinite;
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 28px rgba(0, 240, 255, 0.16), inset 0 0 20px rgba(0, 240, 255, 0.1); }
+      50% { transform: translateY(-4px); box-shadow: 0 0 40px rgba(0, 240, 255, 0.28), inset 0 0 24px rgba(0, 240, 255, 0.18); }
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 span {
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.65;
+      max-width: 460px;
+      margin: 0 auto 24px;
+    }
+
+    .stages-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .stage-chip {
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 15, 29, 0.72);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .stage-chip:hover {
+      border-color: rgba(0, 240, 255, 0.32);
+      transform: translateY(-2px);
+    }
+
+    .stage-chip .stage-num {
+      display: block;
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .stage-chip .stage-name {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .stage-chip .stage-time {
+      display: block;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .mode-selector {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.38);
+    }
+
+    .mode-btn:hover:not(.active) {
+      color: var(--text-main);
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      max-width: 310px;
+      height: 54px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #00e5ff 0%, #00ffa3 100%);
+      color: #03131b;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 240, 255, 0.26);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 240, 255, 0.38);
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 27, 49, 0.8);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      height: 50px;
+      padding: 0 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--border-neon);
+      color: var(--cyan);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Stage Intro Screen */
+    .stage-banner {
+      text-align: center;
+      padding: 46px 12px;
+    }
+
+    .stage-badge-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .stage-banner h2 {
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .stage-banner p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .banner-bar {
+      width: 200px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      margin: 0 auto 20px;
+      overflow: hidden;
+    }
+
+    .banner-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+      border-radius: 999px;
+      transition: width 1.25s linear;
+    }
+
+    /* Quiz HUD */
+    .quiz-progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .stage-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 4px 11px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .stats-inline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--amber);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.25s ease;
+    }
+
+    .streak-pill.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Circular Timer */
+    .timer-box {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    .timer-svg {
+      width: 66px;
+      height: 66px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.09);
+      stroke-width: 5;
+    }
+
+    .timer-ring {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s linear, stroke 0.25s ease;
+      filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.5));
+    }
+
+    .timer-ring.warning {
+      stroke: var(--amber);
+      filter: drop-shadow(0 0 6px rgba(255, 196, 0, 0.55));
+    }
+
+    .timer-ring.danger {
+      stroke: var(--coral);
+      filter: drop-shadow(0 0 8px rgba(255, 59, 107, 0.7));
+    }
+
+    .timer-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box.danger-pulse {
+      animation: timerPulse 0.7s ease-in-out infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* Question */
+    .question-wrap {
+      margin-bottom: 20px;
+      padding: 20px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 13, 25, 0.68);
+      border: 1px solid rgba(125, 175, 225, 0.14);
+    }
+
+    .question-text {
+      font-size: clamp(18px, 3.8vw, 22px);
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .diff-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .diff-easy { color: var(--mint); background: var(--mint-dim); border-color: rgba(0, 255, 163, 0.25); }
+    .diff-mid { color: var(--amber); background: var(--amber-dim); border-color: rgba(255, 196, 0, 0.25); }
+    .diff-hard { color: var(--coral); background: var(--coral-dim); border-color: rgba(255, 59, 107, 0.28); }
+
+    /* Hint Drawer */
+    .hint-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 196, 0, 0.09);
+      border: 1px solid rgba(255, 196, 0, 0.3);
+      color: #ffe380;
+      font-size: 13.5px;
+      line-height: 1.55;
+      animation: fadeSlide 0.25s ease forwards;
+    }
+
+    .hint-box.show {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-align: right;
+      padding: 15px 15px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 240, 255, 0.12);
+    }
+
+    .option-key {
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.26);
+      transition: all 0.2s ease;
+    }
+
+    .option-label {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.eliminated {
+      opacity: 0.22;
+      transform: scale(0.97);
+      text-decoration: line-through;
+      pointer-events: none;
+    }
+
+    .option-btn.correct {
+      border-color: var(--mint);
+      background: rgba(0, 255, 163, 0.14);
+      color: #dcfff2;
+      box-shadow: 0 0 22px rgba(0, 255, 163, 0.22);
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--mint);
+      color: #031f14;
+      border-color: var(--mint);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--coral);
+      background: rgba(255, 59, 107, 0.16);
+      color: #ffdce5;
+      box-shadow: 0 0 20px rgba(255, 59, 107, 0.2);
+      animation: shake 0.34s ease;
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral);
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      55% { transform: translateX(5px); }
+      80% { transform: translateX(-3px); }
+    }
+
+    /* Powerups Row */
+    .tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .powerups-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(9, 17, 33, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn.hint-tool:hover:not(:disabled) {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .tool-btn.fifty-tool:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .tool-count {
+      font-size: 12px;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #00e5ff 0%, #00ffa3 100%);
+      color: #03131b;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.24);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .next-btn.show {
+      display: inline-flex;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    /* Explanation Banner */
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      border: 1px solid transparent;
+      animation: fadeSlide 0.25s ease forwards;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: rgba(0, 255, 163, 0.1);
+      border-color: rgba(0, 255, 163, 0.3);
+      color: #d6fff0;
+    }
+
+    .feedback-box.bad {
+      background: rgba(255, 59, 107, 0.11);
+      border-color: rgba(255, 59, 107, 0.32);
+      color: #ffdbe4;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .points-earned {
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--mint);
+    }
+
+    /* Results Screen */
+    .results-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .new-record-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto 12px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(255, 196, 0, 0.45);
+      color: var(--amber);
+      font-size: 12.5px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .new-record-badge.show {
+      display: inline-flex;
+    }
+
+    .results-ring-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 14px;
+    }
+
+    .results-ring-svg {
+      width: 132px;
+      height: 132px;
+      transform: rotate(-90deg);
+    }
+
+    .results-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 9;
+    }
+
+    .results-ring-fill {
+      fill: none;
+      stroke: url(#resultGrad);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+    }
+
+    .results-ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results-ring-label strong {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .results-ring-label span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .rank-title {
+      font-size: clamp(22px, 4.5vw, 28px);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .rank-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      padding: 13px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 15, 29, 0.72);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .metric-card.mint strong { color: var(--mint); }
+    .metric-card.amber strong { color: var(--amber); }
+
+    .metric-card span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stage-breakdown {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(8, 15, 29, 0.62);
+      border: 1px solid rgba(125, 175, 225, 0.12);
+      font-size: 13.5px;
+    }
+
+    .breakdown-bar-wrap {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      max-width: 180px;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+      transition: width 0.6s ease;
+    }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .results-actions .primary-btn {
+      max-width: 240px;
+      height: 50px;
+      font-size: 15.5px;
+    }
+
+    .kbd-tip {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: -12px;
+      margin-bottom: 20px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .creator-badge strong {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .creator-footer {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .creator-footer strong {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 580px) {
+      .panel {
+        padding: 20px 16px;
+      }
+
+      .stages-preview {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .stage-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        text-align: right;
+      }
+
+      .stage-chip .stage-time {
+        margin-top: 0;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .tools-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .powerups-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .tool-btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .next-btn.show {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .results-actions .primary-btn,
+      .results-actions .secondary-btn {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="top-utility">
+      <div class="brand-mini">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>نبض الذكاء</span>
+      </div>
+      <div class="utility-actions">
+        <div class="high-score-pill" id="best-pill" title="أعلى نتيجة محفوظة">
+          <span>أعلى نتيجة:</span>
+          <strong id="best-score-top">0</strong>
+        </div>
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="تفعيل أو كتم الصوت" title="الصوت">
+          <svg id="sound-on-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Panel -->
+    <section class="panel" aria-live="polite">
+      <!-- Screen 1: Start -->
+      <div id="screen-start" class="screen active">
+        <div class="hero">
+          <div class="emblem-wrap" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6C15.5 6 9 12.2 9 20c0 4.5 2.1 8.6 5.5 11.2V36a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3v-4.8C36.9 28.6 39 24.5 39 20c0-7.8-6.5-14-15-14Z" stroke="#00f0ff" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M19 42h10" stroke="#00ffa3" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M17 20l4.5-4.5L26 23l5-6" stroke="#00ffa3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="11" r="1.6" fill="#00f0ff"/>
+            </svg>
+          </div>
+          <h1>نبض <span>الذكاء</span></h1>
+          <p class="hero-subtitle">تحدٍ سريع يختبر المنطق، والحساب الذهني، وسرعة البديهة عبر 3 مراحل متدرجة بمؤقت وتلميحات ذكية.</p>
+          <div class="creator-badge"><span>تطوير وتقديم</span><strong dir="ltr">Hamza manga</strong></div>
+
+          <div class="stages-preview">
+            <div class="stage-chip">
+              <span class="stage-num">المرحلة 1</span>
+              <span class="stage-name">الأنماط والمنطق</span>
+              <span class="stage-time">20 ثانية / سؤال</span>
+            </div>
+            <div class="stage-chip">
+              <span class="stage-num">المرحلة 2</span>
+              <span class="stage-name">الحساب والسرعة</span>
+              <span class="stage-time">25 ثانية / سؤال</span>
+            </div>
+            <div class="stage-chip">
+              <span class="stage-num">المرحلة 3</span>
+              <span class="stage-name">الألغاز والبديهة</span>
+              <span class="stage-time">30 ثانية / سؤال</span>
+            </div>
+          </div>
+
+          <div class="mode-selector" role="group" aria-label="اختر طول الجولة">
+            <button type="button" class="mode-btn active" data-mode="quick" id="mode-quick">جولة سريعة (6 أسئلة)</button>
+            <button type="button" class="mode-btn" data-mode="full" id="mode-full">تحدي كامل (12 سؤالاً)</button>
+          </div>
+
+          <div>
+            <button type="button" id="btn-start" class="primary-btn">
+              <span>ابدأ التحدي الآن</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 2: Stage Intro -->
+      <div id="screen-stage" class="screen">
+        <div class="stage-banner">
+          <div class="stage-badge-big" id="stage-banner-badge">المرحلة 1 من 3</div>
+          <h2 id="stage-banner-title">الأنماط والمنطق</h2>
+          <p id="stage-banner-desc">اكتشف العلاقات المخفية وأكمل المتتاليات بأسرع وقت.</p>
+          <div class="banner-bar">
+            <div class="banner-bar-fill" id="stage-banner-fill"></div>
+          </div>
+          <button type="button" id="btn-skip-stage" class="secondary-btn">ابدأ المرحلة فوراً</button>
+        </div>
+      </div>
+
+      <!-- Screen 3: Quiz Active -->
+      <div id="screen-quiz" class="screen">
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <div class="quiz-hud">
+          <div class="hud-right">
+            <span class="stage-tag" id="hud-stage-tag">المرحلة 1 • الأنماط والمنطق</span>
+            <div class="stats-inline">
+              <span class="stat-item">سؤال <strong id="hud-q-index">1</strong>/<strong id="hud-q-total">6</strong></span>
+              <span class="stat-item">النقاط: <strong id="hud-score">0</strong></span>
+              <span class="streak-pill" id="hud-streak">🔥 سلسلة ×<span id="hud-streak-val">2</span></span>
+            </div>
+          </div>
+
+          <div class="timer-box" id="timer-box" aria-label="الوقت المتبقي">
+            <svg class="timer-svg" viewBox="0 0 66 66">
+              <circle class="timer-bg" cx="33" cy="33" r="28"></circle>
+              <circle class="timer-ring" id="timer-ring" cx="33" cy="33" r="28"></circle>
+            </svg>
+            <span class="timer-text" id="timer-text">20</span>
+          </div>
+        </div>
+
+        <div class="question-wrap">
+          <div class="question-meta">
+            <span id="q-category-label">تسلسل منطقي</span>
+            <span class="diff-badge diff-easy" id="q-diff-badge">سهل</span>
+          </div>
+          <p class="question-text" id="question-text"></p>
+          <div class="hint-box" id="hint-box">
+            <span aria-hidden="true">💡</span>
+            <span id="hint-text"></span>
+          </div>
+        </div>
+
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="tools-row">
+          <div class="powerups-group">
+            <button type="button" id="btn-hint" class="tool-btn hint-tool">
+              <span>💡 تلميح</span>
+              <span class="tool-count" id="hint-count">2</span>
+            </button>
+            <button type="button" id="btn-fifty" class="tool-btn fifty-tool">
+              <span>✂️ حذف إجابتين</span>
+              <span class="tool-count" id="fifty-count">2</span>
+            </button>
+          </div>
+          <button type="button" id="btn-next" class="next-btn">
+            <span id="next-btn-label">السؤال التالي</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-title">
+            <span id="feedback-status"></span>
+            <span class="points-earned" id="feedback-points"></span>
+          </div>
+          <p id="feedback-explanation"></p>
+        </div>
+      </div>
+
+      <!-- Screen 4: Results -->
+      <div id="screen-results" class="screen">
+        <div class="results-header">
+          <div class="new-record-badge" id="new-record-badge">🏆 رقم قياسي جديد!</div>
+          <div class="results-ring-wrap">
+            <svg class="results-ring-svg" viewBox="0 0 132 132">
+              <defs>
+                <linearGradient id="resultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00f0ff"/>
+                  <stop offset="100%" stop-color="#00ffa3"/>
+                </linearGradient>
+              </defs>
+              <circle class="results-ring-bg" cx="66" cy="66" r="56"></circle>
+              <circle class="results-ring-fill" id="results-ring-fill" cx="66" cy="66" r="56"></circle>
+            </svg>
+            <div class="results-ring-label">
+              <strong id="res-accuracy">0%</strong>
+              <span>دقة الإجابة</span>
+            </div>
+          </div>
+          <h2 class="rank-title" id="res-rank-title">عقل استثنائي ⚡</h2>
+          <p class="rank-desc" id="res-rank-desc">أداء مبهر وسرعة بديهة رائعة في جميع المراحل.</p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <strong id="res-score">0</strong>
+            <span>مجموع النقاط</span>
+          </div>
+          <div class="metric-card mint">
+            <strong id="res-correct">0/6</strong>
+            <span>إجابات صحيحة</span>
+          </div>
+          <div class="metric-card amber">
+            <strong id="res-streak">0</strong>
+            <span>أطول سلسلة</span>
+          </div>
+          <div class="metric-card">
+            <strong id="res-avg-time">0ث</strong>
+            <span>متوسط السرعة</span>
+          </div>
+        </div>
+
+        <div class="stage-breakdown" id="stage-breakdown"></div>
+
+        <div class="results-actions">
+          <button type="button" id="btn-play-again" class="primary-btn">
+            <span>العب مجدداً بأسئلة جديدة</span>
+          </button>
+          <button type="button" id="btn-go-home" class="secondary-btn">القائمة الرئيسية</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="kbd-tip">يمكنك استخدام الأرقام <strong>1–4</strong> للاختيار السريع و<strong>Enter</strong> للتالي</p>
+    <footer class="creator-footer">© 2026 <strong dir="ltr">Hamza manga</strong> — جميع الحقوق محفوظة</footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STAGES = [
+        {
+          id: 1,
+          title: 'الأنماط والمنطق',
+          desc: 'اكتشف العلاقات المخفية وأكمل المتتاليات بدقة وسرعة.',
+          timeLimit: 20
+        },
+        {
+          id: 2,
+          title: 'الحساب والسرعة',
+          desc: 'حل مسائل الحساب الذهني والخدع الرقمية تحت ضغط الوقت.',
+          timeLimit: 25
+        },
+        {
+          id: 3,
+          title: 'الألغاز والبديهة',
+          desc: 'اختبر ذكاءك اللغوي وسرعة الربط بين المعاني.',
+          timeLimit: 30
+        }
+      ];
+
+      // 24 hand-verified Arabic intelligence questions (8 per stage)
+      const QUESTION_BANK = {
+        1: [
+          {
+            category: 'متتالية رقمية',
+            difficulty: 'easy',
+            text: 'ما الرقم التالي في المتتالية: 2 ، 6 ، 12 ، 20 ، 30 ، ؟',
+            options: ['38', '40', '42', '44'],
+            answer: 2,
+            hint: 'لاحظ الفرق بين كل رقم والذي يليه؛ الفروق تزداد بمقدار 2 في كل خطوة.',
+            explanation: 'الفروق هي +4، +6، +8، +10، إذن الفرق التالي +12: 30 + 12 = 42.'
+          },
+          {
+            category: 'متتالية رقمية',
+            difficulty: 'mid',
+            text: 'ما الرقم التالي في المتتالية: 3 ، 5 ، 9 ، 17 ، 33 ، ؟',
+            options: ['49', '57', '65', '67'],
+            answer: 2,
+            hint: 'كل رقم يساوي ضعف الرقم السابق مطروحاً منه 1.',
+            explanation: 'القاعدة هي (الرقم × 2) - 1، لذا 33 × 2 - 1 = 65.'
+          },
+          {
+            category: 'تصنيف بصري',
+            difficulty: 'easy',
+            text: 'أي شكل مما يلي يُعد المختلف (الشاذ) عن البقية؟',
+            options: ['المثلث', 'المربع', 'الدائرة', 'الخماسي'],
+            answer: 2,
+            hint: 'فكّر في عدد الأضلاع المستقيمة والزوايا في كل شكل.',
+            explanation: 'الدائرة هي الشكل الوحيد الذي لا يحتوي على أضلاع مستقيمة أو زوايا.'
+          },
+          {
+            category: 'استدلال منطقي',
+            difficulty: 'hard',
+            text: 'إذا كان كل الأطباء متعلمين، وبعض المتعلمين شعراء، فأي عبارة مؤكدة دائماً؟',
+            options: ['كل الأطباء شعراء', 'بعض الشعراء متعلمون', 'لا يوجد طبيب شاعر', 'كل الشعراء أطباء'],
+            answer: 1,
+            hint: 'ركّز على العبارة الثانية فقط واعكسها منطقياً دون افتراضات إضافية.',
+            explanation: 'بما أن بعض المتعلمين شعراء، فمن المؤكد أن بعض الشعراء متعلمون.'
+          },
+          {
+            category: 'فيبوناتشي',
+            difficulty: 'easy',
+            text: 'ما الرقم التالي في المتتالية: 1 ، 1 ، 2 ، 3 ، 5 ، 8 ، 13 ، ؟',
+            options: ['18', '20', '21', '24'],
+            answer: 2,
+            hint: 'كل عدد ينتج عن جمع العددين اللذين يسبقانه مباشرة.',
+            explanation: 'هذه متتالية فيبوناتشي، وجمع آخر رقمين يعطي 8 + 13 = 21.'
+          },
+          {
+            category: 'ترتيب منطقي',
+            difficulty: 'easy',
+            text: 'أحمد أطول من سالم، وسالم أطول من خالد، ومحمد أقصر من خالد. فمن هو الأقصر؟',
+            options: ['سالم', 'خالد', 'أحمد', 'محمد'],
+            answer: 3,
+            hint: 'رتّب الأسماء من الأطول إلى الأقصر خطوة بخطوة.',
+            explanation: 'الترتيب من الأطول للأقصر: أحمد ثم سالم ثم خالد ثم محمد.'
+          },
+          {
+            category: 'نمط حسابي',
+            difficulty: 'easy',
+            text: 'ما الرقم التالي في المتتالية: 81 ، 27 ، 9 ، 3 ، ؟',
+            options: ['0', '1', '1.5', '2'],
+            answer: 1,
+            hint: 'المتتالية تتناقص بقسمة ثابتة في كل خطوة.',
+            explanation: 'كل عدد يُقسم على 3 للحصول على التالي: 3 ÷ 3 = 1.'
+          },
+          {
+            category: 'مربعات الأعداد',
+            difficulty: 'mid',
+            text: 'ما الرقم المفقود في التسلسل: 4 ، 9 ، 16 ، 25 ، ؟ ، 49',
+            options: ['32', '34', '36', '40'],
+            answer: 2,
+            hint: 'كل رقم هنا هو ناتج ضرب عدد صحيح في نفسه.',
+            explanation: 'هي مربعات الأعداد من 2 إلى 7، إذن الرقم المفقود هو 6 × 6 = 36.'
+          }
+        ],
+        2: [
+          {
+            category: 'لغز حسابي',
+            difficulty: 'mid',
+            text: 'مضرب وكرة ثمنهما معاً 110 دنانير. المضرب أغلى من الكرة بـ 100 دينار. كم ثمن الكرة؟',
+            options: ['5 دنانير', '10 دنانير', '15 ديناراً', '20 ديناراً'],
+            answer: 0,
+            hint: 'لو كانت الكرة بـ 10 دنانير لكان المضرب بـ 110 والمجموع 120! جرّب رقماً أصغر.',
+            explanation: 'الكرة = 5، المضرب = 105 (أغلى بـ 100)، والمجموع 5 + 105 = 110.'
+          },
+          {
+            category: 'منطق المعدلات',
+            difficulty: 'mid',
+            text: 'إذا كانت 5 آلات تصنع 5 قطع في 5 دقائق، فكم دقيقة تحتاج 100 آلة لصنع 100 قطعة؟',
+            options: ['5 دقائق', '20 دقيقة', '50 دقيقة', '100 دقيقة'],
+            answer: 0,
+            hint: 'احسب الزمن الذي تحتاجه آلة واحدة فقط لصنع قطعة واحدة.',
+            explanation: 'الآلة الواحدة تصنع قطعة في 5 دقائق، لذا 100 آلة معاً تصنع 100 قطعة في 5 دقائق.'
+          },
+          {
+            category: 'أولوية العمليات',
+            difficulty: 'easy',
+            text: 'كم ناتج العملية التالية: 8 + 8 ÷ 4 × 2 ؟',
+            options: ['8', '10', '12', '16'],
+            answer: 2,
+            hint: 'تذكّر أولوية العمليات: القسمة والضرب قبل الجمع، من اليسار لليمين.',
+            explanation: '8 ÷ 4 = 2، ثم 2 × 2 = 4، ثم 8 + 4 = 12.'
+          },
+          {
+            category: 'خدعة سريعة',
+            difficulty: 'easy',
+            text: 'في سباق للجري، تجاوزتَ المتسابق صاحب المركز الثاني. ما هو مركزك الحالي؟',
+            options: ['المركز الأول', 'المركز الثاني', 'المركز الثالث', 'المركز الرابع'],
+            answer: 1,
+            hint: 'انتبه: أنت لم تتجاوز صاحب المركز الأول بعد!',
+            explanation: 'عند تجاوز صاحب المركز الثاني تأخذ مكانه وتصبح في المركز الثاني.'
+          },
+          {
+            category: 'هندسة وساعات',
+            difficulty: 'easy',
+            text: 'ساعة حائط تشير إلى 3:00 تماماً. كم درجة تبلغ الزاوية الصغرى بين العقربين؟',
+            options: ['60°', '75°', '90°', '120°'],
+            answer: 2,
+            hint: 'الدائرة الكاملة 360 درجة مقسمة بالتساوي على 12 ساعة.',
+            explanation: 'الفرق بين 12 و3 هو ربع دائرة، أي 360 ÷ 4 = 90 درجة.'
+          },
+          {
+            category: 'معادلات الأعمار',
+            difficulty: 'hard',
+            text: 'عمر أب الآن 4 أضعاف عمر ابنه، وبعد 20 سنة سيصبح ضعفه. كم عمر الابن الآن؟',
+            options: ['8 سنوات', '10 سنوات', '12 سنة', '15 سنة'],
+            answer: 1,
+            hint: 'جرّب الخيارات وتحقق من شرط أن يصبح الأب ضعف الابن بعد 20 سنة.',
+            explanation: 'الابن الآن 10 والأب 40؛ وبعد 20 سنة يصبحان 30 و60 (الضعف).'
+          },
+          {
+            category: 'تفكير عكسي',
+            difficulty: 'mid',
+            text: 'نبات مائي يتضاعف حجمه كل يوم. إذا غطى البركة كاملة في اليوم 30، ففي أي يوم غطى نصفها؟',
+            options: ['اليوم 15', 'اليوم 20', 'اليوم 28', 'اليوم 29'],
+            answer: 3,
+            hint: 'ابدأ من اليوم الأخير وارجع خطوة واحدة فقط للخلف.',
+            explanation: 'بما أنه يتضاعف كل يوم، فالنصف كان في اليوم السابق مباشرة لليوم 30، أي اليوم 29.'
+          },
+          {
+            category: 'جبر سريع',
+            difficulty: 'mid',
+            text: 'إذا كان A + B = 15 و A - B = 5، فما قيمة A × B ؟',
+            options: ['35', '45', '50', '75'],
+            answer: 2,
+            hint: 'اجمع المعادلتين معاً لإيجاد قيمة A بسهولة.',
+            explanation: 'بجمع المعادلتين: 2A = 20 إذاً A = 10 و B = 5، ومنه A × B = 50.'
+          }
+        ],
+        3: [
+          {
+            category: 'لغز كلاسيكي',
+            difficulty: 'easy',
+            text: 'ما الشيء الذي كلما أخذتَ منه كَبُر؟',
+            options: ['الجبل', 'الحفرة', 'الظل', 'العمر'],
+            answer: 1,
+            hint: 'تجده في الأرض ويزداد اتساعاً كلما أفرغته.',
+            explanation: 'الحفرة كلما أخذتَ من ترابها ازداد اتساعها وحجمها.'
+          },
+          {
+            category: 'لغز وصفي',
+            difficulty: 'easy',
+            text: 'له أسنان كثيرة، لكنه لا يستطيع العض. ما هو؟',
+            options: ['التمساح', 'المشط', 'الكرسي', 'القلم'],
+            answer: 1,
+            hint: 'أداة يومية تُستخدم لترتيب المظهر والعناية بالشعر.',
+            explanation: 'المشط يمتلك أسناناً لكنه لا يعض.'
+          },
+          {
+            category: 'بديهة لغوية',
+            difficulty: 'easy',
+            text: 'ما الشيء الذي يكتب ولا يقرأ؟',
+            options: ['القلم', 'الكتاب', 'المعلم', 'الهاتف'],
+            answer: 0,
+            hint: 'تمسكه بيدك لتدوين الأفكار والملاحظات.',
+            explanation: 'القلم يكتب الحروف والكلمات لكنه بالطبع لا يقرأ.'
+          },
+          {
+            category: 'لغز طبيعة',
+            difficulty: 'easy',
+            text: 'شيء يسير بلا أرجل، ويبكي بلا عيون. ما هو؟',
+            options: ['النهر', 'السحاب', 'الريح', 'القطار'],
+            answer: 1,
+            hint: 'انظر إلى السماء عندما يوشك المطر على الهطول.',
+            explanation: 'السحاب يتحرك في السماء ويمطر وكأنه يبكي.'
+          },
+          {
+            category: 'تناظر لفظي',
+            difficulty: 'mid',
+            text: 'ما الزوج المشابه في العلاقة لـ «كتاب : مكتبة»؟',
+            options: ['ماء : نار', 'لوحة : متحف', 'سيارة : وقود', 'شمس : قمر'],
+            answer: 1,
+            hint: 'العلاقة هي: «عنصر ← المكان الذي يُجمع ويُعرض فيه».',
+            explanation: 'الكتاب يُحفظ في المكتبة، كما تُحفظ اللوحة الفنية في المتحف.'
+          },
+          {
+            category: 'لغز زمني',
+            difficulty: 'hard',
+            text: 'لو كان أمس هو الغد، لكان اليوم يوم الجمعة. ما هو اليوم الحقيقي؟',
+            options: ['الأربعاء', 'الخميس', 'السبت', 'الأحد'],
+            answer: 3,
+            hint: 'تخيّل أن الجمعة هو اليوم الافتراضي، إذن الغد الافتراضي هو السبت.',
+            explanation: 'لو كان اليوم جمعة لكان الغد سبتاً؛ وبما أن السبت هو أمس، فاليوم الحقيقي هو الأحد.'
+          },
+          {
+            category: 'قوة ملاحظة',
+            difficulty: 'mid',
+            text: 'ما الشهر الميلادي الذي يحتوي على 28 يوماً؟',
+            options: ['فبراير فقط', 'يناير', 'أبريل', 'جميع الأشهر'],
+            answer: 3,
+            hint: 'اقرأ السؤال بدقة: لم يقل «28 يوماً فقط»!',
+            explanation: 'جميع الأشهر الاثني عشر تحتوي على 28 يوماً على الأقل.'
+          },
+          {
+            category: 'دقة وعدّ',
+            difficulty: 'hard',
+            text: 'كم مرة يظهر الرقم 9 عند كتابة الأعداد من 1 إلى 100؟',
+            options: ['10 مرات', '11 مرة', '19 مرة', '20 مرة'],
+            answer: 3,
+            hint: 'تذكّر أعداد العقد التسعيني (90–99)، وأن الرقم 99 يحتوي على تسعتين.',
+            explanation: 'يظهر 10 مرات في خانة الآحاد و10 مرات في خانة العشرات: 10 + 10 = 20 مرة.'
+          }
+        ]
+      };
+
+      const DIFF_MAP = {
+        easy: { label: 'سهل', cls: 'diff-easy' },
+        mid: { label: 'متوسط', cls: 'diff-mid' },
+        hard: { label: 'تحدٍ', cls: 'diff-hard' }
+      };
+
+      const STORAGE_KEY = 'neon_mind_quiz_best_v1';
+
+      // DOM elements
+      const screens = {
+        start: document.getElementById('screen-start'),
+        stage: document.getElementById('screen-stage'),
+        quiz: document.getElementById('screen-quiz'),
+        results: document.getElementById('screen-results')
+      };
+
+      const bestScoreTopEl = document.getElementById('best-score-top');
+      const soundToggleBtn = document.getElementById('sound-toggle');
+      const soundOnIcon = document.getElementById('sound-on-icon');
+      const soundOffIcon = document.getElementById('sound-off-icon');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const btnStart = document.getElementById('btn-start');
+      const btnSkipStage = document.getElementById('btn-skip-stage');
+
+      const stageBannerBadge = document.getElementById('stage-banner-badge');
+      const stageBannerTitle = document.getElementById('stage-banner-title');
+      const stageBannerDesc = document.getElementById('stage-banner-desc');
+      const stageBannerFill = document.getElementById('stage-banner-fill');
+
+      const quizProgressFill = document.getElementById('quiz-progress-fill');
+      const hudStageTag = document.getElementById('hud-stage-tag');
+      const hudQIndex = document.getElementById('hud-q-index');
+      const hudQTotal = document.getElementById('hud-q-total');
+      const hudScore = document.getElementById('hud-score');
+      const hudStreak = document.getElementById('hud-streak');
+      const hudStreakVal = document.getElementById('hud-streak-val');
+
+      const timerBox = document.getElementById('timer-box');
+      const timerRing = document.getElementById('timer-ring');
+      const timerText = document.getElementById('timer-text');
+      const TIMER_CIRCUM = 2 * Math.PI * 28;
+      timerRing.style.strokeDasharray = TIMER_CIRCUM;
+
+      const qCategoryLabel = document.getElementById('q-category-label');
+      const qDiffBadge = document.getElementById('q-diff-badge');
+      const questionText = document.getElementById('question-text');
+      const hintBox = document.getElementById('hint-box');
+      const hintText = document.getElementById('hint-text');
+      const optionsGrid = document.getElementById('options-grid');
+
+      const btnHint = document.getElementById('btn-hint');
+      const hintCountEl = document.getElementById('hint-count');
+      const btnFifty = document.getElementById('btn-fifty');
+      const fiftyCountEl = document.getElementById('fifty-count');
+      const btnNext = document.getElementById('btn-next');
+      const nextBtnLabel = document.getElementById('next-btn-label');
+
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackStatus = document.getElementById('feedback-status');
+      const feedbackPoints = document.getElementById('feedback-points');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+
+      const newRecordBadge = document.getElementById('new-record-badge');
+      const resultsRingFill = document.getElementById('results-ring-fill');
+      const RESULT_CIRCUM = 2 * Math.PI * 56;
+      resultsRingFill.style.strokeDasharray = RESULT_CIRCUM;
+
+      const resAccuracy = document.getElementById('res-accuracy');
+      const resRankTitle = document.getElementById('res-rank-title');
+      const resRankDesc = document.getElementById('res-rank-desc');
+      const resScore = document.getElementById('res-score');
+      const resCorrect = document.getElementById('res-correct');
+      const resStreak = document.getElementById('res-streak');
+      const resAvgTime = document.getElementById('res-avg-time');
+      const stageBreakdownEl = document.getElementById('stage-breakdown');
+      const btnPlayAgain = document.getElementById('btn-play-again');
+      const btnGoHome = document.getElementById('btn-go-home');
+
+      // Web Audio Synthesizer (zero external audio files)
+      let audioCtx = null;
+      let soundMuted = false;
+
+      function ensureAudio() {
+        if (soundMuted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const sfx = {
+        click: () => playTone(520, 0.06, 'triangle', 0.05),
+        hint: () => {
+          playTone(660, 0.12, 'sine', 0.07, 0);
+          playTone(880, 0.16, 'sine', 0.06, 0.08);
+        },
+        fifty: () => {
+          playTone(440, 0.08, 'triangle', 0.06, 0);
+          playTone(330, 0.1, 'triangle', 0.06, 0.07);
+        },
+        correct: (streak = 1) => {
+          const base = 523.25 + Math.min(streak - 1, 5) * 40;
+          playTone(base, 0.12, 'sine', 0.09, 0);
+          playTone(base * 1.25, 0.14, 'sine', 0.09, 0.075);
+          playTone(base * 1.5, 0.2, 'triangle', 0.08, 0.15);
+        },
+        wrong: () => {
+          playTone(210, 0.16, 'sawtooth', 0.055, 0);
+          playTone(165, 0.22, 'sawtooth', 0.05, 0.1);
+        },
+        tick: () => playTone(820, 0.04, 'square', 0.022),
+        stage: () => {
+          playTone(440, 0.12, 'sine', 0.065, 0);
+          playTone(554.37, 0.12, 'sine', 0.065, 0.08);
+          playTone(659.25, 0.2, 'sine', 0.075, 0.16);
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            playTone(n, 0.28, 'triangle', 0.08, i * 0.09);
+          });
+        }
+      };
+
+      // State
+      let bestScore = loadBestScore();
+      let selectedMode = 'quick'; // 'quick' (6 Qs) or 'full' (12 Qs)
+      let sessionQuestions = [];
+      let currentIndex = 0;
+      let lastStageShown = 0;
+      let score = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let correctCount = 0;
+      let hintsLeft = 2;
+      let fiftiesLeft = 2;
+      let hintUsedOnCurrent = false;
+      let fiftyUsedOnCurrent = false;
+      let answered = false;
+      let stageStats = {};
+      let answerTimes = [];
+
+      let timerInterval = null;
+      let stageBannerTimeout = null;
+      let currentTimeLimit = 20;
+      let remainingMs = 20000;
+      let lastWholeSec = 20;
+      let questionStartedAt = 0;
+
+      function loadBestScore() {
+        try {
+          const val = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch {
+          // ignore storage errors inside restricted frames
+        }
+      }
+
+      bestScoreTopEl.textContent = bestScore.toLocaleString('en-US');
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function showScreen(name) {
+        Object.values(screens).forEach((el) => el.classList.remove('active'));
+        screens[name].classList.add('active');
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function clearBannerTimeout() {
+        if (stageBannerTimeout) {
+          clearTimeout(stageBannerTimeout);
+          stageBannerTimeout = null;
+        }
+      }
+
+      function buildSessionQuestions() {
+        const perStage = selectedMode === 'quick' ? 2 : 4;
+        const list = [];
+        STAGES.forEach((stage) => {
+          const picked = shuffle(QUESTION_BANK[stage.id]).slice(0, perStage);
+          picked.forEach((q) => {
+            // Shuffle answer order so position is never predictable
+            const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+            const shuffledOpts = shuffle(indexed);
+            list.push({
+              ...q,
+              stageId: stage.id,
+              stageTitle: stage.title,
+              timeLimit: stage.timeLimit,
+              options: shuffledOpts.map((o) => o.text),
+              answer: shuffledOpts.findIndex((o) => o.isCorrect)
+            });
+          });
+        });
+        return list;
+      }
+
+      function startGame() {
+        ensureAudio();
+        sfx.click();
+        clearBannerTimeout();
+        stopTimer();
+        stopConfetti();
+
+        sessionQuestions = buildSessionQuestions();
+        currentIndex = 0;
+        lastStageShown = 0;
+        score = 0;
+        streak = 0;
+        maxStreak = 0;
+        correctCount = 0;
+        hintsLeft = selectedMode === 'quick' ? 2 : 3;
+        fiftiesLeft = 2;
+        answerTimes = [];
+        stageStats = {
+          1: { correct: 0, total: 0 },
+          2: { correct: 0, total: 0 },
+          3: { correct: 0, total: 0 }
+        };
+        sessionQuestions.forEach((q) => {
+          stageStats[q.stageId].total += 1;
+        });
+
+        hudScore.textContent = '0';
+        hudQTotal.textContent = String(sessionQuestions.length);
+        updateStreakUI();
+        advanceToQuestionOrStage();
+      }
+
+      function advanceToQuestionOrStage() {
+        if (currentIndex >= sessionQuestions.length) {
+          showResults();
+          return;
+        }
+        const q = sessionQuestions[currentIndex];
+        if (q.stageId !== lastStageShown) {
+          lastStageShown = q.stageId;
+          showStageIntro(STAGES[q.stageId - 1]);
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function showStageIntro(stage) {
+        sfx.stage();
+        stageBannerBadge.textContent = `المرحلة ${stage.id} من 3`;
+        stageBannerTitle.textContent = stage.title;
+        stageBannerDesc.textContent = stage.desc;
+        stageBannerFill.style.transition = 'none';
+        stageBannerFill.style.width = '0%';
+        showScreen('stage');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            stageBannerFill.style.transition = 'width 1.3s linear';
+            stageBannerFill.style.width = '100%';
+          });
+        });
+
+        clearBannerTimeout();
+        stageBannerTimeout = setTimeout(() => {
+          renderQuestion();
+        }, 1350);
+      }
+
+      function renderQuestion() {
+        const q = sessionQuestions[currentIndex];
+        answered = false;
+        hintUsedOnCurrent = false;
+        fiftyUsedOnCurrent = false;
+
+        showScreen('quiz');
+
+        const progressPct = (currentIndex / sessionQuestions.length) * 100;
+        quizProgressFill.style.width = `${progressPct}%`;
+
+        hudStageTag.textContent = `المرحلة ${q.stageId} • ${q.stageTitle}`;
+        hudQIndex.textContent = String(currentIndex + 1);
+        qCategoryLabel.textContent = q.category;
+
+        const diffInfo = DIFF_MAP[q.difficulty] || DIFF_MAP.easy;
+        qDiffBadge.textContent = diffInfo.label;
+        qDiffBadge.className = `diff-badge ${diffInfo.cls}`;
+
+        questionText.textContent = q.text;
+        hintText.textContent = q.hint;
+        hintBox.classList.remove('show');
+
+        feedbackBox.className = 'feedback-box';
+        btnNext.classList.remove('show');
+        nextBtnLabel.textContent = currentIndex === sessionQuestions.length - 1 ? 'عرض النتيجة النهائية' : 'السؤال التالي';
+
+        updatePowerupButtons();
+
+        // Render options
+        optionsGrid.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `
+            <span class="option-key">${idx + 1}</span>
+            <span class="option-label">${opt}</span>
+          `;
+          btn.addEventListener('click', () => selectAnswer(idx));
+          optionsGrid.appendChild(btn);
+        });
+
+        // Start timer
+        currentTimeLimit = q.timeLimit;
+        remainingMs = currentTimeLimit * 1000;
+        lastWholeSec = currentTimeLimit;
+        questionStartedAt = performance.now();
+        updateTimerVisual();
+
+        stopTimer();
+        timerInterval = setInterval(() => {
+          remainingMs = Math.max(0, remainingMs - 100);
+          const wholeSec = Math.ceil(remainingMs / 1000);
+          if (wholeSec < lastWholeSec) {
+            lastWholeSec = wholeSec;
+            if (wholeSec <= 5 && wholeSec > 0) {
+              sfx.tick();
+            }
+          }
+          updateTimerVisual();
+          if (remainingMs <= 0) {
+            stopTimer();
+            handleTimeout();
+          }
+        }, 100);
+      }
+
+      function updateTimerVisual() {
+        const secs = Math.ceil(remainingMs / 1000);
+        timerText.textContent = String(secs);
+        const ratio = remainingMs / (currentTimeLimit * 1000);
+        timerRing.style.strokeDashoffset = String(TIMER_CIRCUM * (1 - ratio));
+
+        timerRing.classList.remove('warning', 'danger');
+        timerBox.classList.remove('danger-pulse');
+
+        if (secs <= 5) {
+          timerRing.classList.add('danger');
+          if (!answered) timerBox.classList.add('danger-pulse');
+        } else if (secs <= 9) {
+          timerRing.classList.add('warning');
+        }
+      }
+
+      function updatePowerupButtons() {
+        hintCountEl.textContent = String(hintsLeft);
+        fiftyCountEl.textContent = String(fiftiesLeft);
+        btnHint.disabled = answered || hintsLeft <= 0 || hintUsedOnCurrent;
+        btnFifty.disabled = answered || fiftiesLeft <= 0 || fiftyUsedOnCurrent;
+      }
+
+      function updateStreakUI() {
+        if (streak >= 2) {
+          hudStreakVal.textContent = String(streak);
+          hudStreak.classList.add('show');
+        } else {
+          hudStreak.classList.remove('show');
+        }
+      }
+
+      function useHint() {
+        if (answered || hintsLeft <= 0 || hintUsedOnCurrent) return;
+        sfx.hint();
+        hintsLeft -= 1;
+        hintUsedOnCurrent = true;
+        hintBox.classList.add('show');
+        updatePowerupButtons();
+      }
+
+      function useFiftyFifty() {
+        if (answered || fiftiesLeft <= 0 || fiftyUsedOnCurrent) return;
+        const q = sessionQuestions[currentIndex];
+        const wrongIndices = q.options
+          .map((_, i) => i)
+          .filter((i) => i !== q.answer);
+        const toRemove = shuffle(wrongIndices).slice(0, 2);
+
+        sfx.fifty();
+        fiftiesLeft -= 1;
+        fiftyUsedOnCurrent = true;
+        toRemove.forEach((idx) => {
+          const btn = optionsGrid.querySelector(`[data-index="${idx}"]`);
+          if (btn) {
+            btn.classList.add('eliminated');
+            btn.disabled = true;
+          }
+        });
+        updatePowerupButtons();
+      }
+
+      function selectAnswer(idx) {
+        if (answered) return;
+        const btn = optionsGrid.querySelector(`[data-index="${idx}"]`);
+        if (!btn || btn.classList.contains('eliminated')) return;
+
+        answered = true;
+        stopTimer();
+        timerBox.classList.remove('danger-pulse');
+
+        const q = sessionQuestions[currentIndex];
+        const elapsedSec = Math.min(q.timeLimit, Math.max(0.2, (performance.now() - questionStartedAt) / 1000));
+        answerTimes.push(elapsedSec);
+
+        const allBtns = Array.from(optionsGrid.querySelectorAll('.option-btn'));
+        allBtns.forEach((b) => (b.disabled = true));
+
+        const isCorrect = idx === q.answer;
+        if (isCorrect) {
+          btn.classList.add('correct');
+          allBtns.forEach((b, i) => {
+            if (i !== idx && !b.classList.contains('eliminated')) b.classList.add('dimmed');
+          });
+
+          streak += 1;
+          maxStreak = Math.max(maxStreak, streak);
+          correctCount += 1;
+          stageStats[q.stageId].correct += 1;
+
+          const speedBonus = Math.round((remainingMs / (q.timeLimit * 1000)) * 50);
+          const streakBonus = streak >= 2 ? (streak - 1) * 15 : 0;
+          const hintPenalty = hintUsedOnCurrent ? 20 : 0;
+          const earned = Math.max(50, 100 + speedBonus + streakBonus - hintPenalty);
+
+          score += earned;
+          hudScore.textContent = score.toLocaleString('en-US');
+          updateStreakUI();
+          sfx.correct(streak);
+
+          feedbackBox.className = 'feedback-box show ok';
+          feedbackStatus.textContent = '✓ إجابة صحيحة!';
+          feedbackPoints.textContent = `+${earned} نقطة`;
+          feedbackExplanation.textContent = q.explanation;
+        } else {
+          btn.classList.add('wrong');
+          const correctBtn = optionsGrid.querySelector(`[data-index="${q.answer}"]`);
+          if (correctBtn) correctBtn.classList.add('correct');
+          allBtns.forEach((b, i) => {
+            if (i !== idx && i !== q.answer && !b.classList.contains('eliminated')) {
+              b.classList.add('dimmed');
+            }
+          });
+
+          streak = 0;
+          updateStreakUI();
+          sfx.wrong();
+
+          feedbackBox.className = 'feedback-box show bad';
+          feedbackStatus.textContent = '✗ إجابة غير صحيحة';
+          feedbackPoints.textContent = '';
+          feedbackExplanation.textContent = q.explanation;
+        }
+
+        quizProgressFill.style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
+        updatePowerupButtons();
+        btnNext.classList.add('show');
+      }
+
+      function handleTimeout() {
+        if (answered) return;
+        answered = true;
+        timerBox.classList.remove('danger-pulse');
+
+        const q = sessionQuestions[currentIndex];
+        answerTimes.push(q.timeLimit);
+
+        const allBtns = Array.from(optionsGrid.querySelectorAll('.option-btn'));
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.answer) b.classList.add('correct');
+          else if (!b.classList.contains('eliminated')) b.classList.add('dimmed');
+        });
+
+        streak = 0;
+        updateStreakUI();
+        sfx.wrong();
+
+        feedbackBox.className = 'feedback-box show bad';
+        feedbackStatus.textContent = '⏱ انتهى الوقت!';
+        feedbackPoints.textContent = '';
+        feedbackExplanation.textContent = q.explanation;
+
+        quizProgressFill.style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
+        updatePowerupButtons();
+        btnNext.classList.add('show');
+      }
+
+      function nextQuestion() {
+        if (!answered) return;
+        sfx.click();
+        currentIndex += 1;
+        advanceToQuestionOrStage();
+      }
+
+      function showResults() {
+        stopTimer();
+        showScreen('results');
+
+        const total = sessionQuestions.length;
+        const accuracy = Math.round((correctCount / total) * 100);
+        const avgTime = answerTimes.length
+          ? (answerTimes.reduce((s, v) => s + v, 0) / answerTimes.length).toFixed(1)
+          : '0.0';
+
+        // Check high score
+        const isNewRecord = score > bestScore && score > 0;
+        if (isNewRecord) {
+          bestScore = score;
+          saveBestScore(bestScore);
+          bestScoreTopEl.textContent = bestScore.toLocaleString('en-US');
+        }
+        newRecordBadge.classList.toggle('show', isNewRecord);
+
+        // Rank evaluation
+        let rankTitle = 'انطلاقة واعدة 🚀';
+        let rankDesc = 'كل جولة تدرب عقلك أكثر — جرّب مرة أخرى لتحسين سرعتك ودقتك!';
+        if (accuracy >= 90) {
+          rankTitle = 'عقل استثنائي ⚡';
+          rankDesc = 'تفكير حاد وسرعة بديهة مذهلة في كل المراحل!';
+        } else if (accuracy >= 75) {
+          rankTitle = 'عبقري تحليلي 🧠';
+          rankDesc = 'أداء رائع جداً وتحكم ممتاز بالمنطق والوقت.';
+        } else if (accuracy >= 55) {
+          rankTitle = 'مفكر متميز 🎯';
+          rankDesc = 'نتيجة جيدة، وبتركيز إضافي ستبلغ القمة بسهولة.';
+        }
+
+        resRankTitle.textContent = rankTitle;
+        resRankDesc.textContent = rankDesc;
+        resScore.textContent = score.toLocaleString('en-US');
+        resCorrect.textContent = `${correctCount}/${total}`;
+        resStreak.textContent = String(maxStreak);
+        resAvgTime.textContent = `${avgTime}ث`;
+        resAccuracy.textContent = `${accuracy}%`;
+
+        resultsRingFill.style.strokeDashoffset = String(RESULT_CIRCUM);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resultsRingFill.style.strokeDashoffset = String(RESULT_CIRCUM * (1 - accuracy / 100));
+          });
+        });
+
+        // Stage breakdown
+        stageBreakdownEl.innerHTML = '';
+        STAGES.forEach((stage) => {
+          const st = stageStats[stage.id];
+          const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+          row.innerHTML = `
+            <span style="min-width:128px;font-weight:700;color:var(--text-main);">${stage.title}</span>
+            <div class="breakdown-bar-wrap">
+              <div class="breakdown-bar-fill" style="width:0%"></div>
+            </div>
+            <span style="font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:700;min-width:42px;text-align:left;">${st.correct}/${st.total}</span>
+          `;
+          stageBreakdownEl.appendChild(row);
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              const bar = row.querySelector('.breakdown-bar-fill');
+              if (bar) bar.style.width = `${pct}%`;
+            }, 80);
+          });
+        });
+
+        if (accuracy >= 70) {
+          sfx.victory();
+          launchConfetti();
+        } else {
+          sfx.stage();
+        }
+      }
+
+      // Subtle neon confetti burst on strong win
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiRaf = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function stopConfetti() {
+        if (confettiRaf) {
+          cancelAnimationFrame(confettiRaf);
+          confettiRaf = null;
+        }
+        confettiParticles = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function launchConfetti() {
+        stopConfetti();
+        const colors = ['#00f0ff', '#00ffa3', '#ffc400', '#70e8ff', '#ffffff'];
+        for (let i = 0; i < 65; i++) {
+          confettiParticles.push({
+            x: canvas.width * 0.5 + (Math.random() - 0.5) * 140,
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 10 - 3,
+            size: Math.random() * 6 + 3,
+            color: colors[i % colors.length],
+            alpha: 1,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25
+          });
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiParticles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.24;
+            p.alpha -= 0.011;
+            p.rot += p.vRot;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          });
+          confettiParticles = confettiParticles.filter((p) => p.alpha > 0.02);
+          if (confettiParticles.length > 0) {
+            confettiRaf = requestAnimationFrame(animate);
+          } else {
+            confettiRaf = null;
+          }
+        }
+        animate();
+      }
+
+      // Event Listeners
+      soundToggleBtn.addEventListener('click', () => {
+        soundMuted = !soundMuted;
+        soundToggleBtn.classList.toggle('muted', soundMuted);
+        soundOnIcon.style.display = soundMuted ? 'none' : 'block';
+        soundOffIcon.style.display = soundMuted ? 'block' : 'none';
+        if (!soundMuted) sfx.click();
+      });
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          selectedMode = btn.dataset.mode;
+          modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      btnStart.addEventListener('click', startGame);
+      btnSkipStage.addEventListener('click', () => {
+        sfx.click();
+        clearBannerTimeout();
+        renderQuestion();
+      });
+
+      btnHint.addEventListener('click', useHint);
+      btnFifty.addEventListener('click', useFiftyFifty);
+      btnNext.addEventListener('click', nextQuestion);
+      btnPlayAgain.addEventListener('click', startGame);
+      btnGoHome.addEventListener('click', () => {
+        sfx.click();
+        stopTimer();
+        clearBannerTimeout();
+        stopConfetti();
+        showScreen('start');
+      });
+
+      // Keyboard shortcuts (1-4 to pick, Enter/Space for next)
+      window.addEventListener('keydown', (e) => {
+        if (!screens.quiz.classList.contains('active')) return;
+        if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
+          selectAnswer(parseInt(e.key, 10) - 1);
+        } else if (answered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          nextQuestion();
+        } else if (!answered && e.key.toLowerCase() === 'h') {
+          useHint();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+keystore.properties
+KEYSTORE_INFO.txt
+local.properties
